@@ -439,6 +439,26 @@ While rendering the sound the following stages are applied:
 
 To create your own waveforms use the default config file as a starting point and try editing it by trial-and-error. Let `microwave`'s error messages guide you to find valid configurations.
 
+#### Removing a DC offset
+
+If a waveform sits above or below zero, you can use a first-order high-pass filter before the envelope.
+For example, to try DC removal in place of the sweeping filter above, replace the last processor with this stage:
+
+```yaml
+- stage_type: Processor
+  in_buffer: 1
+  out_buffer: 7
+  processor_type: Filter
+  filter_type: HighPass
+  cutoff: 5.0
+```
+
+Here buffer 1 holds the signal to filter and buffer 7 feeds the `Piano` envelope.
+When adapting this to another waveform, use separate buffers for the input and output.
+Choose a cutoff well below the lowest frequency you want to keep.
+At a sample rate of 48 kHz, a 5 Hz cutoff attenuates a 20 Hz sine by about 0.27 dB.
+Lowering the cutoff preserves more bass but takes longer to remove a constant offset.
+
 ### Fluid Synthesizer
 
 For playback of sampled sounds you need to add a `Fluid` stage to the stages section.
